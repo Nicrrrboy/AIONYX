@@ -11,7 +11,7 @@ html,body{margin:0;background:#000}canvas{display:block;margin:0 auto;height:100
    Brand (aionyx.io, measured): bg #101010, card #161616/#1e1e1e, ink #f2f2f2, muted #a3a3a3, brand #39ff14,
    Geist 600 tracking -0.05em for headlines, Geist Mono for labels + wordmark, green period ends headlines. */
 const W=1080,H=1350;const c=document.getElementById('c');c.width=W;c.height=H;const g=c.getContext('2d');
-window.FILM_DURATION=25;window.CUTS=[3.2,4.6,10.2,16.0,21.0];
+window.FILM_DURATION=25;window.CUTS=[3.125,4.375,10.0,16.25,21.25];
 const C={bg:'#101010',card:'#161616',card2:'#1e1e1e',ink:'#f2f2f2',mute:'#a3a3a3',dim:'#5a5a5a',green:'#39ff14',line:'rgba(255,255,255,0.10)'};
 const SANS='Geist',MONO='GeistMono';
 const U=(t,p='snappy')=>Spring.unit(t,p);
@@ -25,7 +25,7 @@ const IMG={};function load(n,src){return new Promise(r=>{const i=new Image();i.o
 // grain tiles, seeded, built once
 const GRAIN=[];function buildGrain(){for(let k=0;k<6;k++){const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');const d=x.createImageData(256,256);
   for(let i=0;i<256*256;i++){const v=hash(i*7+k*104729)*255;d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=v;d.data[i*4+3]=255}x.putImageData(d,0,0);GRAIN.push(cv)}}
-function grain(t,a=0.06){const f=Math.floor(t*30)%GRAIN.length;g.save();g.globalAlpha=a;g.globalCompositeOperation='overlay';
+function grain(t,a=0.06){const f=Math.floor(t*30)%GRAIN.length;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=a*0.55;g.globalCompositeOperation='source-over';
   const p=g.createPattern(GRAIN[f],'repeat');g.fillStyle=p;g.fillRect(0,0,W,H);g.restore()}
 
 // ---------- helpers ----------
@@ -64,9 +64,9 @@ function shot1(t){g.fillStyle='#000';g.fillRect(0,0,W,H);
   grain(t,0.07)}
 
 // ---------- SHOT 2: 3.2-4.6 wordmark ----------
-function shot2(t){bgDark(t,0.35);const lt=t-3.2;
-  const s=1+0.02*smooth(lt/1.4);g.save();g.translate(W/2,H/2);g.scale(s,s);g.translate(-W/2,-H/2);
-  wordmark(W/2,H/2+50,150,{dotT:3.62,t,align:'center'});g.restore();
+function shot2(t){bgDark(t,0.35);const lt=t-3.125;
+  const s=1+0.05*clamp(lt/1.25);g.save();g.translate(W/2,H/2);g.scale(s,s);g.translate(-W/2,-H/2);
+  wordmark(W/2,H/2+50,150,{dotT:3.75,t,align:'center'});g.restore();
   monoLabel('KI-Automatisierung · Vorarlberg',W/2,H/2+150,{size:30,align:'center',a:clamp((lt-0.55)*4)});
   grain(t,0.06)}
 
@@ -78,7 +78,7 @@ const TB=[0,3,1,2,3,2,2,3,1,1,0,3,1,2];
 const BLOCKS=['Belege ablegen','Fristen überwachen','Daten abgleichen','nachfassen'];
 const ITEMS=[];for(let i=0;i<90;i++){const k=Math.floor(hash(i*31+5)*TASKS.length);ITEMS.push({task:TASKS[k],area:AREAS[i%5],b:TB[k],n:i+1})}
 const BLK_IDX=[[],[],[],[]];ITEMS.forEach((it,i)=>{it.slot=BLK_IDX[it.b].length;BLK_IDX[it.b].push(i)});
-function shot3(t){bgDark(t,0.25);const lt=t-4.6;
+function shot3(t){bgDark(t,0.25);const lt=t-4.375;
   // list: 3 columns x 30 rows of tiny mono rows, scrolling slowly up
   const colW=330,x0=50,rowH=27,top=310;
   const sortStart=1.55; // seconds into shot when rows start flying
@@ -108,27 +108,27 @@ function shot3(t){bgDark(t,0.25);const lt=t-4.6;
     lines.forEach((l,j)=>monoLabel(l,bx[b]+bw/2,bBase+60+j*40,{size:32,col:C.ink,align:'center',a:la}))}
   // counter top-left: 90 Punkte -> 4 Bausteine
   // 90 offene Punkte -> 4 Bausteine: the number rolls out upward and the new one rises in, as the stacks become blocks
-  const k=U(lt-3.5,{k:300,c:34});g.save();g.beginPath();g.rect(60,40,600,220);g.clip();
+  const k=U(lt-3.5,{k:300,c:34});g.save();g.beginPath();g.rect(60,40,600,172);g.clip();
   txt('90',76,190-170*k,{size:150,col:C.ink});txt('4',76,190+170*(1-k),{size:150,col:C.ink});g.restore();
   monoLabel('offene Punkte',80,240,{size:32,col:C.mute,a:1-smooth(clamp((lt-3.5)*4))});
   monoLabel('Bausteine',80,240,{size:32,col:C.green,a:smooth(clamp((lt-3.65)*4))});
   // headline, once the list has cleared
-  riseLine('Einmal gebaut',76,420,88,4.6+3.85,t);
-  riseLine('Überall eingesetzt',76,520,88,4.6+4.45,t,{over:true});
+  riseLine('Einmal gebaut',76,420,88,4.375+3.85,t);
+  riseLine('Überall eingesetzt',76,520,88,4.375+4.45,t,{over:true});
   grain(t,0.05)}
 
 // ---------- SHOT 4: 10.2-16 one question, all firms ----------
 const Q='Welche Rechnungen fehlen diese Woche noch, egal in welcher Firma?';
 function wrap(s,maxW,opts){const words=s.split(' ');const lines=[];let cur='';for(const w of words){const n=cur?cur+' '+w:w;if(measure(n,opts)>maxW&&cur){lines.push(cur);cur=w}else cur=n}if(cur)lines.push(cur);return lines}
-function shot4(t){bgDark(t,0.3);const lt=t-10.2;
+function shot4(t){bgDark(t,0.3);const lt=t-10.0;
   // headline
   riseLine('Eine Frage',76,170,96,null,t,{});
-  if(lt>3.3)riseLine('Alle Firmen',76,280,96,10.2+3.3,t,{});
+  if(lt>3.3)riseLine('Alle Firmen',76,280,96,10.0+3.3,t,{});
   // user bubble, right aligned, typed
   const qOpts={w:500,size:46,f:SANS,ls:-0.01};const typed=Math.floor(clamp((lt-0.35)/1.5)*Q.length);
   const qShown=Q.slice(0,typed);const lines=wrap(Q,640,qOpts);
   const bw=700,bx=W-80-bw,by=360,lh=58,bh=lines.length*lh+56;
-  const bu=U(lt-0.15,'snappy');g.save();g.globalAlpha=bu;g.translate(0,(1-bu)*30);
+  const bu=U(lt+0.03,'snappy');g.save();g.globalAlpha=bu;g.translate(0,(1-bu)*30);
   g.fillStyle='#232323';rrect(bx,by,bw,bh,28);g.fill();
   let left=qShown.length;lines.forEach((l,j)=>{const part=l.slice(0,Math.max(0,left));left-=l.length+1;txt(part,bx+32,by+72+j*lh,qOpts)});
   // caret
@@ -163,12 +163,12 @@ function shot4(t){bgDark(t,0.3);const lt=t-10.2;
   grain(t,0.05)}
 
 // ---------- SHOT 5: 16-21 morning briefing + estimate ----------
-function shot5(t){g.fillStyle='#000';g.fillRect(0,0,W,H);const lt=t-16;
+function shot5(t){g.fillStyle='#000';g.fillRect(0,0,W,H);const lt=t-16.25;
   const s=1.0+0.045*smooth(lt/5);drawCover(IMG.morning,W/2,H/2,s,-10*lt,0);
   const gr=g.createLinearGradient(0,0,0,H*0.5);gr.addColorStop(0,'rgba(0,0,0,0.62)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H*0.5);
   const ha=1-smooth(clamp((lt-2.85)/0.3));
   riseLine('Morgen-Briefing',76,180,96,null,t,{a:ha});
-  riseLine('Ohne Nachfrage',76,290,96,16+0.9,t,{over:true,a:ha});
+  riseLine('Ohne Nachfrage',76,290,96,16.25+0.9,t,{over:true,a:ha});
   // notification card (the briefing) slides in mid-frame
   const nu=U(lt-0.45,'snappy');const nx=80,ny=380,nw=W-160,nh=230;
   if(nu>0){g.save();g.globalAlpha=nu*(1-smooth(clamp((lt-2.9)/0.35)));g.translate(0,(1-nu)*-40);
@@ -186,26 +186,28 @@ function shot5(t){g.fillStyle='#000';g.fillRect(0,0,W,H);const lt=t-16;
   grain(t,0.07)}
 
 // ---------- SHOT 6: 21-25 end card ----------
-function shot6(t){bgDark(t,0.55);const lt=t-21;
+function shot6(t){bgDark(t,0.55);const lt=t-21.25;
   wordmark(80,150,54,{a:clamp(lt*4)});
-  riseLine('Alles automatisieren',76,560,92,21.05,t);
-  riseLine('Fokus auf das',76,665,92,21.4,t,{dot:false});
-  riseLine('Wesentliche',76,770,92,21.6,t,{over:true});
+  riseLine('Alles automatisieren',76,560,92,21.3,t);
+  riseLine('Fokus auf das',76,665,92,21.65,t,{dot:false});
+  riseLine('Wesentliche',76,770,92,21.85,t,{over:true});
   // CTA pill + cursor click
   const cu=U(lt-1.0,'snappy');const pw=520,ph=104,px=80,py=880;
-  const press=lt>2.05&&lt<2.25?0.96:1;
+  const press=lt>1.875&&lt<2.06?0.95:1;
   if(cu>0){g.save();g.globalAlpha=cu;g.translate(px+pw/2,py+ph/2);g.scale(press,press);g.translate(-(px+pw/2),-(py+ph/2));
     g.fillStyle=C.green;rrect(px,py,pw,ph,52);g.fill();
     txt('Erstgespräch buchen →',px+pw/2,py+66,{w:500,size:40,ls:-0.01,col:'#0b0b0b',align:'center'});g.restore()}
   // cursor
-  const cp=Spring.to2(t,[[21,[W+80,H+80]],[22.1,[px+pw*0.62,py+ph*0.66]]],'camera');
+  const cp=Spring.to2(t,[[21.25,[W+80,H+80]],[22.45,[px+pw*0.62,py+ph*0.66]]],'camera');
   if(lt>1.0){g.save();g.translate(cp[0],cp[1]);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=3;g.beginPath();
     g.moveTo(0,0);g.lineTo(0,52);g.lineTo(14,40);g.lineTo(24,62);g.lineTo(33,58);g.lineTo(23,36);g.lineTo(40,36);g.closePath();g.stroke();g.fill();g.restore()}
   monoLabel('30 Min. · kostenlos · aionyx.io',82,1060,{size:32,col:C.ink,a:clamp((lt-1.4)*4)});
   grain(t,0.06)}
 
 window.renderFrame=t=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.filter='none';window.TEXT_AUDIT_SKIP=false;
-  if(t<3.2)shot1(t);else if(t<4.6)shot2(t);else if(t<10.2){shot3(t)}else if(t<16)shot4(t);else if(t<21)shot5(t);else shot6(t)};
+  // never parked: a slow camera creep on every code shot (2-4 %), about the frame centre
+  const creep=(t0,len,amt)=>{const s=1+amt*clamp((t-t0)/len);g.setTransform(s,0,0,s,W/2*(1-s),H/2*(1-s))};
+  if(t<3.125)shot1(t);else if(t<4.375)shot2(t);else if(t<10.0){creep(4.375,5.625,0.035);shot3(t)}else if(t<16.25){creep(10,6.25,0.04);shot4(t)}else if(t<21.25)shot5(t);else{creep(21.25,3.75,0.035);shot6(t)}};
 
 Promise.all([load('night','assets/img/night.png'),load('morning','assets/img/morning.png'),document.fonts.load('600 40px Geist'),document.fonts.load('500 40px GeistMono')]).then(()=>document.fonts.ready).then(()=>{buildGrain();window.READY=true;
   if(navigator.webdriver)return;let s=performance.now();const loop=n=>{window.renderFrame(((n-s)/1000)%window.FILM_DURATION);requestAnimationFrame(loop)};requestAnimationFrame(loop)});

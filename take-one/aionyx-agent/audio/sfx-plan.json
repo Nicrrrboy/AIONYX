@@ -1,0 +1,205 @@
+{
+ "fps": 60,
+ "frames": 1500,
+ "bpm": 96,
+ "key": "C",
+ "seed": 7,
+ "cues": [
+  {
+   "kind": "tick",
+   "variant": "ui",
+   "frame": 63,
+   "label": "90 offene Punkte",
+   "gainDb": 5
+  },
+  {
+   "kind": "impact",
+   "variant": "soft",
+   "frame": 225,
+   "label": "dot lands"
+  },
+  {
+   "kind": "whoosh",
+   "variant": "air",
+   "frame": 384,
+   "label": "rows fly"
+  },
+  {
+   "kind": "pop",
+   "variant": "cork",
+   "frame": 476,
+   "label": "blocks form"
+  },
+  {
+   "kind": "tick",
+   "variant": "ui",
+   "frame": 494,
+   "label": "Einmal gebaut",
+   "gainDb": 5
+  },
+  {
+   "kind": "tick",
+   "variant": "ui",
+   "frame": 530,
+   "label": "Ueberall eingesetzt",
+   "gainDb": 5
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 621,
+   "seed": 100,
+   "label": "type",
+   "gainDb": 6
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 628,
+   "seed": 101,
+   "label": "type",
+   "gainDb": 6
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 636,
+   "seed": 102,
+   "label": "type",
+   "gainDb": 6
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 644,
+   "seed": 103,
+   "label": "type",
+   "gainDb": 6
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 651,
+   "seed": 104,
+   "label": "type",
+   "gainDb": 6
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 658,
+   "seed": 105,
+   "label": "type",
+   "gainDb": 6
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 666,
+   "seed": 106,
+   "label": "type",
+   "gainDb": 6
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 674,
+   "seed": 107,
+   "label": "type",
+   "gainDb": 6
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 681,
+   "seed": 108,
+   "label": "type",
+   "gainDb": 6
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 688,
+   "seed": 109,
+   "label": "type",
+   "gainDb": 6
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 696,
+   "seed": 110,
+   "label": "type",
+   "gainDb": 6
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 704,
+   "seed": 111,
+   "label": "type",
+   "gainDb": 6
+  },
+  {
+   "kind": "press",
+   "variant": "soft",
+   "frame": 720,
+   "label": "send"
+  },
+  {
+   "kind": "swish",
+   "variant": "in",
+   "frame": 738,
+   "label": "lines out"
+  },
+  {
+   "kind": "tick",
+   "variant": "ui",
+   "frame": 798,
+   "label": "Alle Firmen",
+   "gainDb": 5
+  },
+  {
+   "kind": "chime",
+   "variant": "glint",
+   "frame": 813,
+   "label": "profiles answer"
+  },
+  {
+   "kind": "pop",
+   "variant": "tiny",
+   "frame": 828,
+   "label": "agent answer"
+  },
+  {
+   "kind": "whoosh",
+   "variant": "soft",
+   "frame": 975,
+   "label": "cut to morning"
+  },
+  {
+   "kind": "swish",
+   "variant": "in",
+   "frame": 1005,
+   "label": "briefing card"
+  },
+  {
+   "kind": "chime",
+   "variant": "sparkle",
+   "frame": 1155,
+   "label": "6 h"
+  },
+  {
+   "kind": "whoosh",
+   "variant": "soft",
+   "frame": 1275,
+   "label": "end card"
+  },
+  {
+   "kind": "press",
+   "variant": "thock",
+   "frame": 1388,
+   "label": "CTA click"
+  }
+ ]
+}
