@@ -1,0 +1,212 @@
+<!doctype html><html><head><meta charset="utf-8"><title>AIONYX – Ein Agent für alle Firmen</title>
+<style>
+@font-face{font-family:Geist;src:url(assets/fonts/Geist-Variable.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:GeistMono;src:url(assets/fonts/GeistMono-Variable.woff2) format("woff2");font-weight:100 900}
+html,body{margin:0;background:#000}canvas{display:block;margin:0 auto;height:100vh;width:auto}
+</style>
+<script src="springs.js"></script></head>
+<body><canvas id="c"></canvas><script>
+/* BAN LIST (directed-look.md): no glow orbs, no purple/blue gradients, no icon tiles, no robot heads,
+   no rounded cards with soft shadows as decoration, no pill+number lists, no particles, no centred-everything.
+   Brand (aionyx.io, measured): bg #101010, card #161616/#1e1e1e, ink #f2f2f2, muted #a3a3a3, brand #39ff14,
+   Geist 600 tracking -0.05em for headlines, Geist Mono for labels + wordmark, green period ends headlines. */
+const W=1080,H=1350;const c=document.getElementById('c');c.width=W;c.height=H;const g=c.getContext('2d');
+window.FILM_DURATION=25;window.CUTS=[3.2,4.6,10.2,16.0,21.0];
+const C={bg:'#101010',card:'#161616',card2:'#1e1e1e',ink:'#f2f2f2',mute:'#a3a3a3',dim:'#5a5a5a',green:'#39ff14',line:'rgba(255,255,255,0.10)'};
+const SANS='Geist',MONO='GeistMono';
+const U=(t,p='snappy')=>Spring.unit(t,p);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+// seeded hash
+const hash=(i)=>{let x=Math.imul(i^0x9e3779b9,0x85ebca6b);x^=x>>>13;x=Math.imul(x,0xc2b2ae35);x^=x>>>16;return (x>>>0)/4294967296};
+
+// ---------- assets ----------
+const IMG={};function load(n,src){return new Promise(r=>{const i=new Image();i.onload=()=>{IMG[n]=i;r()};i.onerror=()=>r();i.src=src})}
+// grain tiles, seeded, built once
+const GRAIN=[];function buildGrain(){for(let k=0;k<6;k++){const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');const d=x.createImageData(256,256);
+  for(let i=0;i<256*256;i++){const v=hash(i*7+k*104729)*255;d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=v;d.data[i*4+3]=255}x.putImageData(d,0,0);GRAIN.push(cv)}}
+function grain(t,a=0.06){const f=Math.floor(t*30)%GRAIN.length;g.save();g.globalAlpha=a;g.globalCompositeOperation='overlay';
+  const p=g.createPattern(GRAIN[f],'repeat');g.fillStyle=p;g.fillRect(0,0,W,H);g.restore()}
+
+// ---------- helpers ----------
+function font(w,s,f=SANS){g.font=`${w} ${s}px ${f}`}
+function txt(s,x,y,{w=600,size=96,f=SANS,col=C.ink,ls=-0.05,align='left',a=1}={}){g.save();font(w,size,f);g.letterSpacing=(ls*size)+'px';g.textAlign=align;g.textBaseline='alphabetic';g.globalAlpha*=a;g.fillStyle=col;g.fillText(s,x,y);g.restore()}
+function measure(s,{w=600,size=96,f=SANS,ls=-0.05}={}){g.save();font(w,size,f);g.letterSpacing=(ls*size)+'px';const m=g.measureText(s).width;g.restore();return m}
+// a headline line that rises into place from behind its own lower edge, ending with a green period
+function riseLine(s,x,y,size,t0,t,{dot=true,col=C.ink,w=600,over=false,a=1}={}){
+  const u=t0==null?1:(over?U(t-t0,{k:260,c:22}):U(t-t0,{k:300,c:34}));if(u<=0)return;
+  const lh=size*1.12;g.save();g.beginPath();g.rect(x-20,y-size*1.0,W,lh+size*0.05);g.clip();
+  const dy=(1-u)*lh;txt(s,x,y+dy,{size,w,col,a});
+  if(dot){const m=measure(s,{size,w});txt('.',x+m,y+dy,{size,w,col:C.green,a})}
+  g.restore()}
+function drawCover(img,cx,cy,scale,dx=0,dy=0){if(!img)return;const s=Math.max(W/img.width,H/img.height)*scale;const w=img.width*s,h=img.height*s;
+  g.drawImage(img,cx-w/2+dx,cy-h/2+dy,w,h)}
+function bgDark(t,glow=0.5){g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+  // brand hero: soft grey light field from the right, like aionyx.io
+  const gr=g.createRadialGradient(W*1.05,H*0.75,0,W*1.05,H*0.75,W*1.05);gr.addColorStop(0,`rgba(140,140,140,${0.32*glow})`);gr.addColorStop(1,'rgba(140,140,140,0)');
+  g.fillStyle=gr;g.fillRect(0,0,W,H)}
+function wordmark(x,y,size,{dotT=null,t=0,a=1,align='left'}={}){
+  const m=measure('AIONYX',{w:600,size,f:MONO,ls:-0.02});const x0=align==='center'?x-(m+size*0.62)/2:x;
+  txt('AIONYX',x0,y,{w:600,size,f:MONO,ls:-0.02,a});
+  let dy=0,da=1;if(dotT!=null){const u=U(t-dotT,'playful');dy=-(1-u)*size*1.6;da=clamp((t-dotT)*8)}
+  txt('.',x0+m,y+dy,{w:600,size,f:MONO,ls:0,col:C.green,a:a*da})}
+function monoLabel(s,x,y,{size=30,col=C.mute,a=1,align='left'}={}){txt(s,x,y,{w:500,size,f:MONO,ls:0,col,a,align})}
+function rrect(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+
+// ---------- SHOT 1: 0-3.2 night, 5 Firmen / 90 offene Punkte ----------
+function shot1(t){g.fillStyle='#000';g.fillRect(0,0,W,H);
+  const s=1.0+0.05*smooth(t/3.2);drawCover(IMG.night,W/2,H/2,s,0,-8*t);
+  // darken top for type
+  const gr=g.createLinearGradient(0,0,0,H*0.55);gr.addColorStop(0,'rgba(0,0,0,0.72)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H*0.55);
+  monoLabel('21:47',80,150,{size:36,col:C.green});
+  riseLine('5 Firmen',76,290,118,null,t);
+  riseLine('90 offene Punkte',76,420,118,1.05,t,{over:true});
+  grain(t,0.07)}
+
+// ---------- SHOT 2: 3.2-4.6 wordmark ----------
+function shot2(t){bgDark(t,0.35);const lt=t-3.2;
+  const s=1+0.02*smooth(lt/1.4);g.save();g.translate(W/2,H/2);g.scale(s,s);g.translate(-W/2,-H/2);
+  wordmark(W/2,H/2+50,150,{dotT:3.62,t,align:'center'});g.restore();
+  monoLabel('KI-Automatisierung · Vorarlberg',W/2,H/2+150,{size:30,align:'center',a:clamp((lt-0.55)*4)});
+  grain(t,0.06)}
+
+// ---------- SHOT 3: 4.6-10.2 ninety points -> four blocks ----------
+const AREAS=['Eventlocation','Bar','Firma','Privat','Vermietung'];
+const TASKS=['Beleg ablegen','Rechnung anfordern','Frist prüfen','Kassa abgleichen','Mieter mahnen','Stundenzettel prüfen','Kontoumsätze zuordnen','Lieferant nachfassen','UVA vorbereiten','Schichtplan erstellen','Vertrag ablegen','Zahlung nachfassen','Termin bestätigen','Abrechnung prüfen'];
+// which of the 4 blocks each task belongs to: 0 Belege ablegen, 1 Fristen überwachen, 2 Daten abgleichen, 3 nachfassen
+const TB=[0,3,1,2,3,2,2,3,1,1,0,3,1,2];
+const BLOCKS=['Belege ablegen','Fristen überwachen','Daten abgleichen','nachfassen'];
+const ITEMS=[];for(let i=0;i<90;i++){const k=Math.floor(hash(i*31+5)*TASKS.length);ITEMS.push({task:TASKS[k],area:AREAS[i%5],b:TB[k],n:i+1})}
+const BLK_IDX=[[],[],[],[]];ITEMS.forEach((it,i)=>{it.slot=BLK_IDX[it.b].length;BLK_IDX[it.b].push(i)});
+function shot3(t){bgDark(t,0.25);const lt=t-4.6;
+  // list: 3 columns x 30 rows of tiny mono rows, scrolling slowly up
+  const colW=330,x0=50,rowH=27,top=310;
+  const sortStart=1.55; // seconds into shot when rows start flying
+  const bx=[54,315,576,837],bw=196,bBase=1120;
+  window.TEXT_AUDIT_SKIP=true;
+  for(let i=0;i<90;i++){const it=ITEMS[i];const col=Math.floor(i/30),row=i%30;
+    const sx=x0+col*colW,sy=top+row*rowH-lt*18;
+    const delay=sortStart+hash(i*13+1)*0.9;const u=U(lt-delay,{k:200,c:24});
+    // target: bar in block stack
+    const tx=bx[it.b],ty=bBase-it.slot*12;
+    const x=sx+(tx-sx)*u,y=sy+(ty-sy)*u;
+    const a=clamp((lt-i*0.008)*6);
+    if(u<0.35){g.save();g.globalAlpha=a*(1-u/0.35);font(500,14,MONO);g.letterSpacing='0px';g.fillStyle=C.dim;
+      g.fillText(String(it.n).padStart(2,'0'),x,y);g.fillStyle=C.ink;g.fillText(it.task,x+26,y);g.fillStyle=C.mute;g.fillText(it.area,x+26+g.measureText(it.task+' ').width,y);g.restore()}
+    if(u>0.05){g.save();g.globalAlpha=clamp((u-0.05)/0.3)*(1-clamp(U(lt-3.55,{k:170,c:26})*1.6));const w=bw*(0.55+0.45*u);
+      g.fillStyle='#2c2c2c';rrect(x,y-10,w,9,2);g.fill();g.restore()}}
+  window.TEXT_AUDIT_SKIP=false;
+  // stacks compress into solid blocks with a green top edge
+  const cu=U(lt-3.55,{k:170,c:26});
+  for(let b=0;b<4;b++){const n=BLK_IDX[b].length,h0=n*12,h=h0+(300-h0)*cu;const yTop=bBase-h+12-10;
+    if(cu>0){g.save();g.globalAlpha=clamp(cu*1.5);g.fillStyle=C.card2;rrect(bx[b]-6,yTop-8,bw+12,h+14,6);g.fill();
+      g.fillStyle=C.green;g.fillRect(bx[b]-6,yTop-8,(bw+12)*cu,4);g.restore();
+      // step number, like the site's 01-04
+      monoLabel('0'+(b+1),bx[b]+12,yTop+40,{size:30,col:C.green,a:cu});}
+    // label under each block
+    const la=clamp((lt-3.75)*4);const lines=BLOCKS[b].split(' ');
+    lines.forEach((l,j)=>monoLabel(l,bx[b]+bw/2,bBase+60+j*40,{size:32,col:C.ink,align:'center',a:la}))}
+  // counter top-left: 90 Punkte -> 4 Bausteine
+  // 90 offene Punkte -> 4 Bausteine: the number rolls out upward and the new one rises in, as the stacks become blocks
+  const k=U(lt-3.5,{k:300,c:34});g.save();g.beginPath();g.rect(60,40,600,220);g.clip();
+  txt('90',76,190-170*k,{size:150,col:C.ink});txt('4',76,190+170*(1-k),{size:150,col:C.ink});g.restore();
+  monoLabel('offene Punkte',80,240,{size:32,col:C.mute,a:1-smooth(clamp((lt-3.5)*4))});
+  monoLabel('Bausteine',80,240,{size:32,col:C.green,a:smooth(clamp((lt-3.65)*4))});
+  // headline, once the list has cleared
+  riseLine('Einmal gebaut',76,420,88,4.6+3.85,t);
+  riseLine('Überall eingesetzt',76,520,88,4.6+4.45,t,{over:true});
+  grain(t,0.05)}
+
+// ---------- SHOT 4: 10.2-16 one question, all firms ----------
+const Q='Welche Rechnungen fehlen diese Woche noch, egal in welcher Firma?';
+function wrap(s,maxW,opts){const words=s.split(' ');const lines=[];let cur='';for(const w of words){const n=cur?cur+' '+w:w;if(measure(n,opts)>maxW&&cur){lines.push(cur);cur=w}else cur=n}if(cur)lines.push(cur);return lines}
+function shot4(t){bgDark(t,0.3);const lt=t-10.2;
+  // headline
+  riseLine('Eine Frage',76,170,96,null,t,{});
+  if(lt>3.3)riseLine('Alle Firmen',76,280,96,10.2+3.3,t,{});
+  // user bubble, right aligned, typed
+  const qOpts={w:500,size:46,f:SANS,ls:-0.01};const typed=Math.floor(clamp((lt-0.35)/1.5)*Q.length);
+  const qShown=Q.slice(0,typed);const lines=wrap(Q,640,qOpts);
+  const bw=700,bx=W-80-bw,by=360,lh=58,bh=lines.length*lh+56;
+  const bu=U(lt-0.15,'snappy');g.save();g.globalAlpha=bu;g.translate(0,(1-bu)*30);
+  g.fillStyle='#232323';rrect(bx,by,bw,bh,28);g.fill();
+  let left=qShown.length;lines.forEach((l,j)=>{const part=l.slice(0,Math.max(0,left));left-=l.length+1;txt(part,bx+32,by+72+j*lh,qOpts)});
+  // caret
+  if(typed<Q.length&&Math.floor(lt*2.5)%2===0){const j=Math.min(lines.length-1,Math.max(0,(()=>{let c=0;for(let i=0;i<lines.length;i++){c+=lines[i].length+1;if(typed<c)return i}return lines.length-1})()));
+    let before=0;for(let i=0;i<j;i++)before+=lines[i].length+1;const w=measure(Q.slice(before,typed),qOpts);g.fillStyle=C.green;g.fillRect(bx+34+w,by+72+j*lh-38,4,46)}
+  monoLabel(lt>2.0?'Gesendet · 08:12':'',bx+bw,by+bh+44,{size:24,align:'right',a:clamp((lt-2)*4)});
+  g.restore();
+  // routing: four lines out to profiles and back
+  const PROF=['Eventlocation','Bar','Firma','Privat'];const px=[150,410,670,930],py=900;
+  const ox=W/2,oy=by+bh+70;const ru=clamp((lt-2.15)/0.6);
+  for(let i=0;i<4;i++){const d=i*0.08;const u=smooth(clamp((lt-2.15-d)/0.55));
+    g.save();g.strokeStyle=C.green;g.lineWidth=3;g.globalAlpha=0.9;g.beginPath();
+    const mx=ox,my=oy+60;g.moveTo(ox,oy);g.lineTo(ox,oy+60*Math.min(1,u*2));
+    if(u>0.5){const v=(u-0.5)*2;g.lineTo(ox+(px[i]-ox)*v,my);if(v>=1){g.lineTo(px[i],my+ (py-60-my)*smooth(clamp((lt-2.7-d)/0.3)))}}
+    g.stroke();g.restore();
+    const la=clamp((lt-2.75-d)*5);
+    g.save();g.globalAlpha=la;g.strokeStyle=C.line;g.lineWidth=2;rrect(px[i]-118,py-44,236,72,36);g.stroke();g.restore();
+    monoLabel(PROF[i],px[i],py+2,{size:26,col:C.ink,align:'center',a:la});
+    // pulse back
+    const pu=clamp((lt-3.05-d*0.5)/0.5);if(pu>0&&pu<1){g.save();g.fillStyle=C.green;g.beginPath();
+      const yy=py-44-(py-44-(oy+60))*pu;g.arc(px[i],yy,8,0,7);g.fill();g.restore()}
+    // check mark when back
+    if(lt>3.6+d*0.5){const ca=clamp((lt-3.6-d*0.5)*5);g.save();g.globalAlpha=ca;g.strokeStyle=C.green;g.lineWidth=2.5;rrect(px[i]-118,py-44,236,72,36);g.stroke();g.restore()}}
+  // agent answer
+  const au=U(lt-3.75,'snappy');if(au>0){const ax=80,ay=1000,aw=920,ah=290;g.save();g.globalAlpha=au;g.translate(0,(1-au)*30);
+    g.fillStyle=C.card;rrect(ax,ay,aw,ah,28);g.fill();g.fillStyle=C.green;g.fillRect(ax,ay+26,5,ah-52);
+    monoLabel('Ihr Agent',ax+36,ay+52,{size:24,col:C.green});
+    txt('3 Rechnungen fehlen noch:',ax+36,ay+112,{w:600,size:48,ls:-0.02});
+    const rows=[['Eventlocation','Getränke-Lieferant'],['Bar','Reinigung November'],['Privat','Versicherung']];
+    rows.forEach((r,j)=>{const ra=clamp((lt-4.05-j*0.22)*5);monoLabel(r[0],ax+36,ay+176+j*44,{size:28,col:C.mute,a:ra});txt(r[1],ax+300,ay+176+j*44,{w:500,size:36,ls:-0.01,a:ra})});
+    g.restore()}
+  grain(t,0.05)}
+
+// ---------- SHOT 5: 16-21 morning briefing + estimate ----------
+function shot5(t){g.fillStyle='#000';g.fillRect(0,0,W,H);const lt=t-16;
+  const s=1.0+0.045*smooth(lt/5);drawCover(IMG.morning,W/2,H/2,s,-10*lt,0);
+  const gr=g.createLinearGradient(0,0,0,H*0.5);gr.addColorStop(0,'rgba(0,0,0,0.62)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H*0.5);
+  const ha=1-smooth(clamp((lt-2.85)/0.3));
+  riseLine('Morgen-Briefing',76,180,96,null,t,{a:ha});
+  riseLine('Ohne Nachfrage',76,290,96,16+0.9,t,{over:true,a:ha});
+  // notification card (the briefing) slides in mid-frame
+  const nu=U(lt-0.45,'snappy');const nx=80,ny=380,nw=W-160,nh=230;
+  if(nu>0){g.save();g.globalAlpha=nu*(1-smooth(clamp((lt-2.9)/0.35)));g.translate(0,(1-nu)*-40);
+    g.fillStyle='rgba(22,22,22,0.92)';rrect(nx,ny,nw,nh,28);g.fill();
+    monoLabel('07:00 · Ihr Agent',nx+36,ny+50,{size:24,col:C.green});
+    txt('Guten Morgen. Über alle Firmen:',nx+36,ny+106,{w:600,size:40,ls:-0.02});
+    txt('2 Fristen diese Woche · 1 Rechnung offen',nx+36,ny+160,{w:500,size:32,ls:-0.01,col:C.mute});
+    txt('Alles andere ist erledigt.',nx+36,ny+202,{w:500,size:32,ls:-0.01,col:C.mute});g.restore()}
+  // estimate
+  if(lt>3.0){const eu=U(lt-3.0,{k:220,c:20});const da=clamp((lt-3)*4);const gd=g.createLinearGradient(0,0,0,H*0.62);gd.addColorStop(0,`rgba(16,16,16,${0.8*da})`);gd.addColorStop(0.7,`rgba(16,16,16,${0.55*da})`);gd.addColorStop(1,'rgba(16,16,16,0)');g.fillStyle=gd;g.fillRect(0,0,W,H*0.62);
+    g.save();g.translate(0,(1-eu)*60);g.globalAlpha=clamp((lt-3)*5);
+    txt('≈ 6 h',76,330,{size:210,col:C.ink});
+    txt('pro Woche zurück',80,420,{w:600,size:64,col:C.ink,ls:-0.04});
+    monoLabel('Schätzung',82,476,{size:28,col:C.green});g.restore()}
+  grain(t,0.07)}
+
+// ---------- SHOT 6: 21-25 end card ----------
+function shot6(t){bgDark(t,0.55);const lt=t-21;
+  wordmark(80,150,54,{a:clamp(lt*4)});
+  riseLine('Alles automatisieren',76,560,92,21.05,t);
+  riseLine('Fokus auf das',76,665,92,21.4,t,{dot:false});
+  riseLine('Wesentliche',76,770,92,21.6,t,{over:true});
+  // CTA pill + cursor click
+  const cu=U(lt-1.0,'snappy');const pw=520,ph=104,px=80,py=880;
+  const press=lt>2.05&&lt<2.25?0.96:1;
+  if(cu>0){g.save();g.globalAlpha=cu;g.translate(px+pw/2,py+ph/2);g.scale(press,press);g.translate(-(px+pw/2),-(py+ph/2));
+    g.fillStyle=C.green;rrect(px,py,pw,ph,52);g.fill();
+    txt('Erstgespräch buchen →',px+pw/2,py+66,{w:500,size:40,ls:-0.01,col:'#0b0b0b',align:'center'});g.restore()}
+  // cursor
+  const cp=Spring.to2(t,[[21,[W+80,H+80]],[22.1,[px+pw*0.62,py+ph*0.66]]],'camera');
+  if(lt>1.0){g.save();g.translate(cp[0],cp[1]);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=3;g.beginPath();
+    g.moveTo(0,0);g.lineTo(0,52);g.lineTo(14,40);g.lineTo(24,62);g.lineTo(33,58);g.lineTo(23,36);g.lineTo(40,36);g.closePath();g.stroke();g.fill();g.restore()}
+  monoLabel('30 Min. · kostenlos · aionyx.io',82,1060,{size:32,col:C.ink,a:clamp((lt-1.4)*4)});
+  grain(t,0.06)}
+
+window.renderFrame=t=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.filter='none';window.TEXT_AUDIT_SKIP=false;
+  if(t<3.2)shot1(t);else if(t<4.6)shot2(t);else if(t<10.2){shot3(t)}else if(t<16)shot4(t);else if(t<21)shot5(t);else shot6(t)};
+
+Promise.all([load('night','assets/img/night.png'),load('morning','assets/img/morning.png'),document.fonts.load('600 40px Geist'),document.fonts.load('500 40px GeistMono')]).then(()=>document.fonts.ready).then(()=>{buildGrain();window.READY=true;
+  if(navigator.webdriver)return;let s=performance.now();const loop=n=>{window.renderFrame(((n-s)/1000)%window.FILM_DURATION);requestAnimationFrame(loop)};requestAnimationFrame(loop)});
+</script></body></html>
