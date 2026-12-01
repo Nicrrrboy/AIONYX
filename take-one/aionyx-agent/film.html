@@ -54,14 +54,15 @@ function wordmark(x,y,size,{dotT=null,t=0,a=1,align='left'}={}){
 function monoLabel(s,x,y,{size=30,col=C.mute,a=1,align='left'}={}){txt(s,x,y,{w:500,size,f:MONO,ls:0,col,a,align})}
 function rrect(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
 
-// ---------- SHOT 1: 0-3.2 night, 5 Firmen / 90 offene Punkte ----------
+// ---------- SHOT 1: 0-3.125 night office (licensed photo, retouched), 5 Firmen / 90 offene Punkte ----------
+// face box at 1.0x: x 440-650, y 400-700. Type stays above y 380.
+window.FACES=[[0,3.125,[440,400,650,700]],[16.25,21.25,[450,500,650,720]]];
 function shot1(t){g.fillStyle='#000';g.fillRect(0,0,W,H);
-  const s=1.0+0.05*smooth(t/3.2);drawCover(IMG.night,W/2,H/2,s,0,-8*t);
-  // darken top for type
-  const gr=g.createLinearGradient(0,0,0,H*0.55);gr.addColorStop(0,'rgba(0,0,0,0.72)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H*0.55);
-  monoLabel('21:47',80,150,{size:36,col:C.green});
-  riseLine('5 Firmen',76,290,118,null,t);
-  riseLine('90 offene Punkte',76,420,118,1.05,t,{over:true});
+  const s=1.0+0.07*clamp(t/3.125);drawCover(IMG.night,W/2,H*0.52,s,0,-10*t);
+  const gr=g.createLinearGradient(0,0,0,H*0.42);gr.addColorStop(0,'rgba(0,0,0,0.6)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H*0.42);
+  monoLabel('21:47',80,108,{size:36,col:C.green});
+  riseLine('5 Firmen',76,228,112,null,t);
+  riseLine('90 offene Punkte',76,348,112,1.05,t,{over:true});
   grain(t,0.07)}
 
 // ---------- SHOT 2: 3.2-4.6 wordmark ----------
@@ -124,7 +125,7 @@ function wrap(s,maxW,opts){const words=s.split(' ');const lines=[];let cur='';fo
 function shot4(t){bgDark(t,0.3);const lt=t-11.25;
   // headline
   riseLine('Eine Frage',76,170,96,null,t,{});
-  if(lt>3.3)riseLine('Alle Firmen',76,280,96,11.25+2.9,t,{});
+  if(lt>2.9)riseLine('Alle Firmen',76,280,96,11.25+2.9,t,{});
   // user bubble, right aligned, typed
   const qOpts={w:500,size:46,f:SANS,ls:-0.01};const typed=Math.floor(clamp((lt-0.25)/1.2)*Q.length);
   const qShown=Q.slice(0,typed);const lines=wrap(Q,640,qOpts);
@@ -163,28 +164,28 @@ function shot4(t){bgDark(t,0.3);const lt=t-11.25;
     g.restore()}
   grain(t,0.05)}
 
-// ---------- SHOT 5: 16-21 morning briefing + estimate ----------
+// ---------- SHOT 5: 16.25-21.25 daylight, feet up (licensed photo, wall retouched): briefing + estimate ----------
+// light wall: dark ink type, like a page; face box y 450-660, everything stays above y 425
 function shot5(t){g.fillStyle='#000';g.fillRect(0,0,W,H);const lt=t-16.25;
-  const s=1.0+0.045*smooth(lt/5);drawCover(IMG.morning,W/2,H/2,s,-10*lt,0);
-  const gr=g.createLinearGradient(0,0,0,H*0.5);gr.addColorStop(0,'rgba(0,0,0,0.62)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H*0.5);
-  const ha=1-smooth(clamp((lt-2.85)/0.3));
-  riseLine('Morgen-Briefing',76,180,96,null,t,{a:ha});
-  riseLine('Ohne Nachfrage',76,290,96,16.25+0.9,t,{over:true,a:ha});
-  // notification card (the briefing) slides in mid-frame
-  const nu=U(lt-0.45,'snappy');const nx=80,ny=380,nw=W-160,nh=230;
+  const s=1.13+0.08*clamp(lt/5);drawCover(IMG.day,W/2,H*0.56,s,-14*lt,0);
+  const ha=1-smooth(clamp((lt-2.85)/0.3));const INK='#101010';
+  riseLine('Morgen-Briefing',76,150,92,null,t,{a:ha,col:INK});
+  riseLine('Ohne Nachfrage',76,252,92,16.25+0.9,t,{over:true,a:ha,col:INK});
+  // the briefing, as a phone notification sliding down
+  const nu=U(lt-0.45,'snappy');const nx=80,ny=292,nw=W-160,nh=124;
   if(nu>0){g.save();g.globalAlpha=nu*(1-smooth(clamp((lt-2.9)/0.35)));g.translate(0,(1-nu)*-40);
-    g.fillStyle='rgba(22,22,22,0.92)';rrect(nx,ny,nw,nh,28);g.fill();
-    monoLabel('07:00 · Ihr Agent',nx+36,ny+50,{size:24,col:C.green});
-    txt('Guten Morgen. Über alle Firmen:',nx+36,ny+106,{w:600,size:40,ls:-0.02});
-    txt('2 Fristen diese Woche · 1 Rechnung offen',nx+36,ny+160,{w:500,size:32,ls:-0.01,col:C.mute});
-    txt('Alles andere ist erledigt.',nx+36,ny+202,{w:500,size:32,ls:-0.01,col:C.mute});g.restore()}
-  // estimate
-  if(lt>3.0){const eu=U(lt-3.0,{k:220,c:20});const da=clamp((lt-3)*4);const gd=g.createLinearGradient(0,0,0,H*0.62);gd.addColorStop(0,`rgba(16,16,16,${0.8*da})`);gd.addColorStop(0.7,`rgba(16,16,16,${0.55*da})`);gd.addColorStop(1,'rgba(16,16,16,0)');g.fillStyle=gd;g.fillRect(0,0,W,H*0.62);
-    g.save();g.translate(0,(1-eu)*60);g.globalAlpha=clamp((lt-3)*5);
-    txt('≈ 6 h',76,330,{size:210,col:C.ink});
-    txt('pro Woche zurück',80,420,{w:600,size:64,col:C.ink,ls:-0.04});
-    monoLabel('Schätzung',82,476,{size:28,col:C.green});g.restore()}
-  grain(t,0.07)}
+    g.fillStyle='rgba(22,22,22,0.94)';rrect(nx,ny,nw,nh,28);g.fill();
+    monoLabel('07:00 · Ihr Agent · alle Firmen',nx+34,ny+44,{size:26,col:C.green});
+    txt('2 Fristen · 1 Rechnung offen · Rest erledigt',nx+34,ny+96,{w:500,size:36,ls:-0.015});g.restore()}
+  // estimate, on the wall
+  if(lt>3.0){const eu=U(lt-3.0,{k:220,c:20});
+    g.save();g.translate(0,(1-eu)*50);g.globalAlpha=clamp((lt-3)*5);
+    txt('≈ 6 h',76,236,{size:200,col:INK});
+    txt('pro Woche zurück',80,326,{w:600,size:64,col:INK,ls:-0.04});
+    g.restore();
+    g.save();g.translate(0,(1-eu)*50);g.globalAlpha=clamp((lt-3.1)*5);g.fillStyle=INK;rrect(80,350,206,48,24);g.fill();g.restore();
+    monoLabel('Schätzung',100,384+(1-eu)*50,{size:28,col:C.green,a:clamp((lt-3.1)*5)})}
+  grain(t,0.05)}
 
 // ---------- SHOT 6: 21-25 end card ----------
 function shot6(t){bgDark(t,0.55);const lt=t-21.25;
@@ -210,6 +211,6 @@ window.renderFrame=t=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompo
   const creep=(t0,len,amt)=>{const s=1+amt*clamp((t-t0)/len);g.setTransform(s,0,0,s,W/2*(1-s),H/2*(1-s))};
   if(t<3.125)shot1(t);else if(t<5.625)shot2(t);else if(t<11.25){creep(5.625,5.625,0.07);shot3(t)}else if(t<16.25){creep(11.25,5.0,0.04);shot4(t)}else if(t<21.25)shot5(t);else{creep(21.25,3.75,0.035);shot6(t)}};
 
-Promise.all([load('night','assets/img/night.png'),load('morning','assets/img/morning.png'),document.fonts.load('600 40px Geist'),document.fonts.load('500 40px GeistMono')]).then(()=>document.fonts.ready).then(()=>{buildGrain();window.READY=true;
+Promise.all([load('night','assets/img/night.jpg'),load('day','assets/img/day.jpg'),document.fonts.load('600 40px Geist'),document.fonts.load('500 40px GeistMono')]).then(()=>document.fonts.ready).then(()=>{buildGrain();window.READY=true;
   if(navigator.webdriver)return;let s=performance.now();const loop=n=>{window.renderFrame(((n-s)/1000)%window.FILM_DURATION);requestAnimationFrame(loop)};requestAnimationFrame(loop)});
 </script></body></html>
