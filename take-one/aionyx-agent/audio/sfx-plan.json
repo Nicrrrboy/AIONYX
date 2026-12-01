@@ -10,7 +10,7 @@
    "variant": "ui",
    "frame": 63,
    "label": "90 offene Punkte",
-   "gainDb": 5
+   "gainDb": 7
   },
   {
    "kind": "impact",
@@ -21,154 +21,154 @@
   {
    "kind": "whoosh",
    "variant": "air",
-   "frame": 384,
+   "frame": 459,
    "label": "rows fly"
   },
   {
    "kind": "pop",
    "variant": "cork",
-   "frame": 476,
+   "frame": 550,
    "label": "blocks form"
   },
   {
    "kind": "tick",
    "variant": "ui",
-   "frame": 494,
+   "frame": 568,
    "label": "Einmal gebaut",
-   "gainDb": 5
+   "gainDb": 7
   },
   {
    "kind": "tick",
    "variant": "ui",
-   "frame": 530,
+   "frame": 604,
    "label": "Ueberall eingesetzt",
-   "gainDb": 5
+   "gainDb": 7
   },
   {
    "kind": "tick",
    "variant": "key",
-   "frame": 621,
+   "frame": 690,
    "seed": 100,
    "label": "type",
-   "gainDb": 6
-  },
-  {
-   "kind": "tick",
-   "variant": "key",
-   "frame": 628,
-   "seed": 101,
-   "label": "type",
-   "gainDb": 6
-  },
-  {
-   "kind": "tick",
-   "variant": "key",
-   "frame": 636,
-   "seed": 102,
-   "label": "type",
-   "gainDb": 6
-  },
-  {
-   "kind": "tick",
-   "variant": "key",
-   "frame": 644,
-   "seed": 103,
-   "label": "type",
-   "gainDb": 6
-  },
-  {
-   "kind": "tick",
-   "variant": "key",
-   "frame": 651,
-   "seed": 104,
-   "label": "type",
-   "gainDb": 6
-  },
-  {
-   "kind": "tick",
-   "variant": "key",
-   "frame": 658,
-   "seed": 105,
-   "label": "type",
-   "gainDb": 6
-  },
-  {
-   "kind": "tick",
-   "variant": "key",
-   "frame": 666,
-   "seed": 106,
-   "label": "type",
-   "gainDb": 6
-  },
-  {
-   "kind": "tick",
-   "variant": "key",
-   "frame": 674,
-   "seed": 107,
-   "label": "type",
-   "gainDb": 6
-  },
-  {
-   "kind": "tick",
-   "variant": "key",
-   "frame": 681,
-   "seed": 108,
-   "label": "type",
-   "gainDb": 6
-  },
-  {
-   "kind": "tick",
-   "variant": "key",
-   "frame": 688,
-   "seed": 109,
-   "label": "type",
-   "gainDb": 6
+   "gainDb": 8
   },
   {
    "kind": "tick",
    "variant": "key",
    "frame": 696,
-   "seed": 110,
+   "seed": 101,
    "label": "type",
-   "gainDb": 6
+   "gainDb": 8
   },
   {
    "kind": "tick",
    "variant": "key",
-   "frame": 704,
+   "frame": 702,
+   "seed": 102,
+   "label": "type",
+   "gainDb": 8
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 708,
+   "seed": 103,
+   "label": "type",
+   "gainDb": 8
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 714,
+   "seed": 104,
+   "label": "type",
+   "gainDb": 8
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 720,
+   "seed": 105,
+   "label": "type",
+   "gainDb": 8
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 726,
+   "seed": 106,
+   "label": "type",
+   "gainDb": 8
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 732,
+   "seed": 107,
+   "label": "type",
+   "gainDb": 8
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 738,
+   "seed": 108,
+   "label": "type",
+   "gainDb": 8
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 744,
+   "seed": 109,
+   "label": "type",
+   "gainDb": 8
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 750,
+   "seed": 110,
+   "label": "type",
+   "gainDb": 8
+  },
+  {
+   "kind": "tick",
+   "variant": "key",
+   "frame": 756,
    "seed": 111,
    "label": "type",
-   "gainDb": 6
+   "gainDb": 8
   },
   {
    "kind": "press",
    "variant": "soft",
-   "frame": 720,
+   "frame": 771,
    "label": "send"
   },
   {
    "kind": "swish",
    "variant": "in",
-   "frame": 738,
+   "frame": 780,
    "label": "lines out"
   },
   {
    "kind": "tick",
    "variant": "ui",
-   "frame": 798,
+   "frame": 849,
    "label": "Alle Firmen",
-   "gainDb": 5
+   "gainDb": 7
   },
   {
    "kind": "chime",
    "variant": "glint",
-   "frame": 813,
+   "frame": 867,
    "label": "profiles answer"
   },
   {
    "kind": "pop",
    "variant": "tiny",
-   "frame": 828,
+   "frame": 876,
    "label": "agent answer"
   },
   {
